@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatMalo 3D</title>
+<meta name="description" content="Un chaton, un berger australien bleu merle et un humain en 3D, dans un salon au coucher du soleil et un jardin, sculptés et peints uniquement par le code en WebGL 2.">
+<meta name="author" content="Alexandre Moriquand">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/main.css?v=bcd1dee125">
+<script>
+/* Toujours la dernière version. À l'ouverture, en revenant sur l'onglet et chaque minute, la page demande
+   au site son numéro de version (version.json) sans passer par aucun cache. Si le site a plus récent que
+   cette page, elle se recharge sur une adresse neuve (?v=…) que ni le navigateur ni GitHub Pages n'ont
+   gardée en mémoire. Les fichiers du jeu portent le même numéro (src/main.js?v=…), donc jamais de
+   mélange entre anciens et nouveaux fichiers. Le numéro est rempli par l'outil qui fabrique le zip. */
+(function () {
+  var V = { v: 'bcd1dee125', t: 1796415183 };
+  window.CHATMALO_VERSION = V;
+  if (V.v === 'dev' || location.protocol === 'file:' || !window.fetch) return;
+  var t0 = Date.now(), last = null, later = null;
+  function go(r) {
+    var u = new URL(location.href);
+    if (u.searchParams.get('v') === r.v) return;          // déjà sur cette adresse : pas de boucle
+    u.searchParams.set('v', r.v); location.replace(u.href);
+  }
+  function check(auto) {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (r) {
+        if (!r || !r.v || r.v === V.v || !(r.t > V.t)) return;
+        last = r;
+        if (auto || Date.now() - t0 < 180000) { go(r); return; }
+        var b = document.getElementById('maj'); if (b && later !== r.v) b.hidden = false;   // en pleine partie : on propose
+      })
+      .catch(function () {});
+  }
+  check(true);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) check(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) check(true); });
+  setInterval(function () { if (!document.hidden) check(false); }, 60000);
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest('#maj-x')) { document.getElementById('maj').hidden = true; later = last && last.v; return; }   // la croix : plus tard (au prochain retour sur l'onglet, elle se charge)
+    if (last && e.target.closest('#maj')) go(last);
+  });
+})();
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Chaton, berger australien et humain en 3D, dans un salon et un jardin. ZQSD ou flèches pour marcher, Espace pour sauter, F pour agir (la bulle dit quoi), C pour changer de personnage (chat, berger, humain, corneille), V pour la caméra libre, plus et moins pour zoomer."></canvas>
+
+<header class="id">
+  <h1>ChatMalo</h1>
+  <div class="vtag" id="vtag">Version du 4 décembre, 21 h 12</div>
+  <p>Modèle 3D sculpté et peint uniquement par le code, en WebGL 2. Aucun fichier 3D, aucune image, aucune bibliothèque.</p>
+</header>
+
+<details class="menu" id="menu">
+  <summary><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="menu-t">Menu</span></summary>
+  <div class="menu-body">
+    <details class="cat" name="menu-cat" id="cat-goto" open>
+      <summary>Aller directement à</summary>
+      <div class="cat-b goto">
+        <div class="chips" role="group" aria-label="Pour qui">
+          <button type="button" data-g="chat" aria-pressed="true">Chat</button>
+          <button type="button" data-g="skate" aria-pressed="false">Skate</button>
+          <button type="button" data-g="berger" aria-pressed="false">Berger</button>
+          <button type="button" data-g="humain" aria-pressed="false">Humain</button>
+          <button type="button" data-g="sport" aria-pressed="false">Sport</button>
+          <button type="button" data-g="corneille" aria-pressed="false">Corneille</button>
+        </div>
+        <div class="goto-b">
+          <button type="button" data-g="chat" data-goto="caca">La litière <small>faire ses besoins</small></button>
+          <button type="button" data-g="chat" data-goto="boire">Boire de l'eau <small>à sa gamelle</small></button>
+          <button type="button" data-g="chat" data-goto="pompon">Le pompon de l'arbre à chat <small>affût, bond, il le mordille, rafales de coups de patte</small></button>
+          <button type="button" data-g="chat" data-goto="souris">La souris en feutre <small>la chasser</small></button>
+          <button type="button" data-g="chat" data-goto="griffes">Le griffoir palmier <small>faire ses griffes</small></button>
+          <button type="button" data-g="chat" data-goto="jeu">Le chat et le berger jouent <small>ensemble sur la pelouse</small></button>
+          <button type="button" data-g="chat" data-goto="betises">Faire tomber les objets <small>les bibelots de la cheminée</small></button>
+          <button type="button" data-g="chat" data-goto="zoomies">Les zoomies de minuit <small>trois tours du salon à fond</small></button>
+          <button type="button" data-g="chat" data-goto="corneille">Guetter la corneille <small>dans le jardin</small></button>
+          <button type="button" data-g="chat" data-habit="cat">Une petite habitude <small>toilette, oreille, derrière…</small></button>
+          <button type="button" data-g="skate" data-goto="rampeU">La rampe en U <small>half-pipe : d'un mur à l'autre, figures en l'air</small></button>
+          <button type="button" data-g="skate" data-goto="megarampe">La megaramp <small>la tour, le grand tremplin, le mur</small></button>
+          <button type="button" data-g="skate" data-goto="skate">Le skatepark <small>funbox, pyramide, escalier, gap, barres</small></button>
+          <button type="button" data-g="skate" data-goto="skateIci">Faire du skate ici <small>la planche se pose devant lui, n'importe où</small></button>
+          <button type="button" data-g="berger" data-goto="pipiChien">Pipi contre un arbre</button>
+          <button type="button" data-g="berger" data-goto="boireChien">Boire de l'eau <small>à sa gamelle</small></button>
+          <button type="button" data-g="berger" data-goto="corde">La corde à nœuds <small>tirer, secouer</small></button>
+          <button type="button" data-g="berger" data-goto="panier">Le panier douillet <small>se coucher, dormir</small></button>
+          <button type="button" data-g="berger" data-habit="dog">Une petite habitude <small>truffe, renifler, creuser…</small></button>
+          <button type="button" data-g="humain" data-goto="nettoyer">Nettoyer la litière</button>
+          <button type="button" data-g="humain" data-goto="calinChat">Câlin avec le chat</button>
+          <button type="button" data-g="humain" data-goto="calinChien">Câlin avec le berger</button>
+          <button type="button" data-g="humain" data-goto="promenade">Promener le berger <small>la laisse</small></button>
+          <button type="button" data-g="sport" data-goto="boxeChat">Le punching-ball <small>chat : concours en musique ou entraînement</small></button>
+          <button type="button" data-g="sport" data-goto="boxeChien">Le punching-ball <small>berger : concours en musique ou entraînement</small></button>
+          <button type="button" data-g="sport" data-goto="tractionChat">La barre de traction <small>chat, des tractions</small></button>
+          <button type="button" data-g="sport" data-goto="tractionChien">La barre de traction <small>berger, des tractions</small></button>
+          <button type="button" data-g="sport" data-goto="dipsChat">Les barres parallèles <small>chat, des dips</small></button>
+          <button type="button" data-g="sport" data-goto="dipsChien">Les barres parallèles <small>berger, des dips</small></button>
+          <button type="button" data-g="corneille" data-goto="volCorneille">Diriger la corneille <small>marcher, s'envoler, planer, se percher</small></button>
+          <button type="button" data-g="corneille" data-goto="corneille">La guetter avec le chat <small>dans le jardin</small></button>
+        </div>
+        <p class="goto-n" id="goto-note" hidden></p>
+        <p class="goto-h desk-only">Puis appuie sur <span class="k">F</span> : la bulle dit ce qu'il va faire.</p>
+        <p class="goto-h touch-only">Puis touche le bouton Agir (ou la bulle) : elle dit ce qu'il va faire.</p>
+      </div>
+    </details>
+
+    <details class="cat" name="menu-cat" id="cat-tuto">
+      <summary>Tuto skate</summary>
+      <div class="cat-b tuto">
+        <ol class="desk-only">
+          <li><b>Monter sur la planche.</b> <span class="k">K</span> n'importe où : la planche se pose devant le chat. Ou Aller directement à › Skate.</li>
+          <li><b>Rouler.</b> <span class="k">Z</span> pousse (<span class="k">Maj</span> : plus fort), <span class="k">S</span> freine, <span class="k">Q</span> <span class="k">D</span> tournent. Les pentes donnent de la vitesse, sans limite.</li>
+          <li><b>L'ollie.</b> <span class="k">Espace</span> : tiens pour charger, lâche pour sauter. Plus longtemps tenu, plus haut.</li>
+          <li><b>La figure : d'abord l'ollie, puis la touche</b>, juste après le saut, pendant qu'il monte. Au bon moment : <i>Parfait !</i> et les points × 1,5. Trop tard : il n'a plus le temps de la finir et il tombe.</li>
+        </ol>
+        <dl class="tk desk-only">
+          <dt><span class="k">J</span></dt><dd>Kickflip</dd><dt><span class="k">U</span></dt><dd>Heelflip</dd>
+          <dt><span class="k">K</span></dt><dd>Pop shove-it</dd><dt><span class="k">O</span></dt><dd>360 shove-it</dd>
+          <dt><span class="k">L</span></dt><dd>Treflip</dd><dt><span class="k">I</span></dt><dd>Varial kickflip</dd>
+          <dt><span class="k">Y</span></dt><dd>Impossible (un ollie bien haut)</dd>
+        </dl>
+        <ol class="desk-only" start="5">
+          <li><b>Barres et murets.</b> Un ollie au-dessus, puis tiens <span class="k">G</span> : 50-50 (sur les roues), ou <span class="k">H</span> : boardslide (la planche en travers). <span class="k">Q</span> <span class="k">D</span> gardent l'aiguille au milieu. <span class="k">Espace</span> pour en sauter.</li>
+          <li><b>Enchaîner.</b> En l'air, la figure suivante pendant la première : elle part dès que la planche est rattrapée. Il faut du temps en l'air : la rampe en U, la megaramp, le gap.</li>
+          <li><b>La rampe en U.</b> <span class="k">Z</span> pour plonger, puis pousse dans le fond plat. En haut de chaque mur il s'envole plus d'une seconde : deux ou trois figures d'affilée (<span class="k">J</span> puis <span class="k">L</span> puis <span class="k">U</span>…). <span class="k">Espace</span> (l'ollie) saute haut, d'autant plus haut que tu vas vite : dans le fond plat, il passe au-dessus des murs et retombe dans la courbe ; en montant le mur, il s'envole encore plus haut.</li>
+          <li><b>Descendre.</b> <span class="k">F</span> ou <span class="k">Échap</span>.</li>
+        </ol>
+        <ol class="touch-only">
+          <li><b>Monter sur la planche.</b> Aller directement à › Skate › Faire du skate ici (ou Agir près de la planche).</li>
+          <li><b>Rouler.</b> Le rond à gauche : vers le haut pour pousser, vers le bas pour freiner, sur les côtés pour tourner.</li>
+          <li><b>L'ollie.</b> Glisse le doigt vers le haut, n'importe où sur l'écran. Plus le geste est vif, plus il saute haut.</li>
+          <li><b>La figure : d'abord l'ollie, puis un geste</b>, juste après, pendant qu'il monte. Au bon moment : <i>Parfait !</i> et les points × 1,5. Trop tard : il tombe.</li>
+        </ol>
+        <div class="gest touch-only" aria-label="Les gestes en l'air">
+          <span>↖<small>Varial kickflip</small></span><span>↑<small>Boardslide (sur la barre)</small></span><span>↗<small>Treflip</small></span>
+          <span>←<small>Kickflip</small></span><span class="mid">en l'air</span><span>→<small>Heelflip</small></span>
+          <span>↙<small>Impossible</small></span><span>↓<small>Pop shove-it</small></span><span>↘<small>360 shove-it</small></span>
+        </div>
+        <ol class="touch-only" start="5">
+          <li><b>Barres et murets.</b> Un ollie au-dessus, puis un doigt posé sur l'écran : 50-50. Ou glisse vers le haut en l'air : boardslide. Le rond garde l'aiguille au milieu ; glisse vers le haut pour en sauter.</li>
+          <li><b>Enchaîner.</b> Un autre geste pendant la figure : la suivante part dès que la planche est rattrapée (rampe en U, megaramp, gap).</li>
+          <li><b>La rampe en U.</b> Pousse avec le rond : il plonge, traverse le fond plat et s'envole en haut de chaque mur, plus d'une seconde. Enchaîne deux ou trois gestes par envol. L'ollie (glisser vers le haut) saute haut, d'autant plus haut que tu vas vite, dans le fond plat comme en montant le mur.</li>
+          <li><b>Descendre.</b> La croix en haut.</li>
+        </ol>
+        <div class="tuto-go"><button type="button" data-goto="skate">Essayer au skatepark</button><button type="button" data-goto="rampeU">La rampe en U</button><button type="button" data-goto="megarampe">La megaramp</button></div>
+      </div>
+    </details>
+
+    <details class="cat" name="menu-cat" id="cat-keys">
+      <summary>Commandes</summary>
+      <div class="cat-b">
+        <dl class="keys-desk">
+          <dt>ZQSD, flèches</dt><dd>marcher (Maj : courir)</dd>
+          <dt>Espace</dt><dd>sauter</dd>
+          <dt>F</dt><dd>agir : la bulle au-dessus du personnage dit quoi. Monter sur un fauteuil, grimper à l'arbre à chat, jouer (le pompon, la souris, la corde, le punching-ball caché dans les bois), manger, boire, un câlin, promener le berger en laisse, faire ses besoins, nettoyer la litière… Ailleurs, s'asseoir.</dd>
+          <dt>C</dt><dd>changer de personnage : chat, berger, humain, corneille</dd>
+          <dt>Bouger</dt><dd>n'importe quelle touche de déplacement (ou F) arrête la scène en cours, à tout moment</dd>
+          <dt>Skate</dt><dd>K n'importe où : la planche se pose devant le chat ; ou F près de la planche. Z pousser (Maj : plus fort), S freiner, Q et D tourner ; Espace ollie (tenu : plus haut), puis en l'air la figure : J kickflip, U heelflip, K pop shove-it, O 360 shove-it, L treflip, I varial kickflip, Y impossible ; G 50-50, H boardslide (Q et D gardent l'équilibre) ; F ou Échap pour descendre. Tout est expliqué dans Tuto skate</dd>
+          <dt>En l'air</dt><dd>la figure se lance après l'ollie, au bon moment (Parfait : points × 1,5 ; trop tard : chute) ; la suivante s'enchaîne si on la tape pendant la première</dd>
+          <dt>T</dt><dd>faire tomber les objets de la cheminée ; F pour l'arrêter</dd>
+          <dt>N</dt><dd>les zoomies : trois tours du salon à fond ; F ou une flèche pour l'arrêter</dd>
+          <dt>Boxe</dt><dd>F devant le sac : 1 (ou Entrée) concours en musique, 2 entraînement libre ; pendant le concours, ← crochet gauche, → crochet droit, ↑ direct, ↓ uppercut, quand le coup arrive dans le rond ; Échap pour arrêter</dd>
+          <dt>La corneille</dt><dd>ZQSD pour marcher (Maj : grands bonds) ; Espace pour s'envoler, tenu pour monter, lâché pour planer ; en vol, Z pour piquer, S pour se cabrer, Q et D pour virer ; X pour se poser ; F pour croasser</dd>
+          <dt>P</dt><dd>mode photo : flèches pour tourner, + et − pour s'approcher, L la lumière, K le cadre, Entrée pour enregistrer, P ou Échap pour quitter</dd>
+          <dt>V</dt><dd>caméra libre (Espace monte, X descend)</dd>
+          <dt>B</dt><dd>voir le squelette</dd>
+          <dt>Souris</dt><dd>glisser pour tourner la caméra, molette pour zoomer</dd>
+        </dl>
+        <dl class="keys-touch">
+          <dt>Rond à gauche</dt><dd>marcher ; pousse jusqu'au bord pour courir</dd>
+          <dt>Saut</dt><dd>sauter</dd>
+          <dt>Agir</dt><dd>la bulle au-dessus du personnage dit quoi (tu peux aussi la toucher). Ailleurs, s'asseoir.</dd>
+          <dt>Écran</dt><dd>glisser pour tourner la caméra, pincer pour zoomer</dd>
+          <dt>Bouger</dt><dd>le rond (ou Agir) arrête la scène en cours, à tout moment</dd>
+          <dt>Skate</dt><dd>Aller directement à › Skate › Faire du skate ici. Le rond pousse, freine et tourne ; tout le reste se fait en glissant le doigt n'importe où sur l'écran : vers le haut, l'ollie, puis en l'air une direction par figure. Tout est expliqué dans Tuto skate ; la croix en haut pour descendre</dd>
+          <dt>Bêtises</dt><dd>Agir devant la cheminée : il pousse les bibelots un par un ; Agir pour l'arrêter</dd>
+          <dt>Zoomies</dt><dd>Agir sur le tapis rond : trois tours du salon à fond</dd>
+          <dt>Boxe</dt><dd>Agir devant le sac : concours en musique ou entraînement ; les quatre gros boutons quand le coup arrive dans le rond</dd>
+          <dt>Appareil photo</dt><dd>en haut à droite : la scène se fige, glisse pour tourner, pince pour t'approcher, puis Enregistrer</dd>
+          <dt>La corneille</dt><dd>le rond pour marcher ; Saut pour s'envoler, tenu pour monter, lâché pour planer ; en vol, le rond pour piquer, se cabrer, virer ; Agir : croasser, se poser, se percher</dd>
+        </dl>
+      </div>
+    </details>
+
+    <details class="cat" name="menu-cat" id="cat-perso">
+      <summary>Personnage</summary>
+      <div class="cat-b rows">
+        <fieldset class="seg">
+          <legend>Personnage contrôlé <kbd class="desk-only">C</kbd></legend>
+          <label><input type="radio" name="ctrl" value="cat" checked><span>Le chat</span></label>
+          <label><input type="radio" name="ctrl" value="dog"><span>Le berger</span></label>
+          <label><input type="radio" name="ctrl" value="human"><span>L'humain</span></label>
+          <label><input type="radio" name="ctrl" value="crow"><span>La corneille</span></label>
+        </fieldset>
+        <fieldset class="seg">
+          <legend>Choix du chat</legend>
+          <label><input type="radio" name="cat" value="calico" checked><span>Chat tricolore</span></label>
+          <label><input type="radio" name="cat" value="red"><span>Chat roux</span></label>
+        </fieldset>
+      </div>
+    </details>
+
+    <details class="cat" name="menu-cat" id="cat-son">
+      <summary>Son</summary>
+      <div class="cat-b rows">
+        <label class="check"><input type="checkbox" id="music" checked> Musique (« Bliss », libre de droits)</label>
+        <div>
+          <label class="lab" for="vol-music">Volume de la musique <output id="vol-music-out" for="vol-music">35 %</output></label>
+          <input type="range" id="vol-music" min="0" max="100" step="5" value="35">
+        </div>
+        <div>
+          <label class="lab" for="vol-sfx">Volume des bruitages <output id="vol-sfx-out" for="vol-sfx">80 %</output></label>
+          <input type="range" id="vol-sfx" min="0" max="100" step="5" value="80">
+        </div>
+      </div>
+    </details>
+
+    <details class="cat" name="menu-cat" id="cat-vue">
+      <summary>Affichage et caméra</summary>
+      <div class="cat-b rows">
+        <div>
+          <label class="lab" for="shells">Couches de poils <output id="shells-out" for="shells">32</output></label>
+          <input type="range" id="shells" min="8" max="72" step="4" value="32">
+          <label class="check sub"><input type="checkbox" id="auto" checked> Ajuster selon la fluidité</label>
+        </div>
+        <div>
+          <label class="lab" for="len">Longueur du poil <output id="len-out" for="len">100 %</output></label>
+          <input type="range" id="len" min="40" max="160" step="5" value="100">
+        </div>
+        <label class="check"><input type="checkbox" id="fur" checked> Afficher le pelage</label>
+        <label class="check"><input type="checkbox" id="bones"> Afficher seulement le squelette <kbd>B</kbd></label>
+        <label class="check"><input type="checkbox" id="anim" checked> Animer la queue, le souffle, le regard</label>
+        <label class="check"><input type="checkbox" id="rot"> Rotation automatique</label>
+        <label class="check"><input type="checkbox" id="freecam"> Caméra libre <kbd>V</kbd></label>
+        <button type="button" id="reset">Recentrer la vue</button>
+      </div>
+    </details>
+
+    <details class="cat" name="menu-cat" id="cat-news">
+      <summary>Nouveautés</summary>
+      <div class="cat-b">
+        <p class="ver">Version du 4 décembre, 21 h 12 : dans la rampe en U, l'ollie saute haut (au-dessus des murs), d'autant plus haut qu'il va vite, puis retombe dans la courbe sans perdre son élan ; 21 h 05 : la rampe en U (un half-pipe : d'un mur à l'autre, plus d'une seconde en l'air au-dessus de chaque lèvre, deux ou trois figures d'affilée par envol, un ollie en montant le mur pour aller plus haut, la caméra de profil), un départ plus rapide et une vitesse de pointe plus haute, le jeu du pompon refait avec un chat vif (affût ventre à terre, frétillement de l'arrière-train, bond, il mordille le pompon en pédalant des pattes arrière, sursaut le dos rond, rafales de coups de patte, bond de côté, grand bond pour l'attraper) ; 20 h 45 : d'abord l'ollie, puis la figure au bon moment (Parfait : points × 1,5 ; trop tard : chute), le boardslide (la planche en travers sur la barre ou le muret), l'impossible, le heelflip, le varial kickflip et le 360 shove-it, la caméra qui suit le chat de dos en troisième personne, sur téléphone les figures en glissant le doigt n'importe où sur l'écran (plus de boutons), un onglet Tuto skate dans le menu ; 19 h : la megaramp (la tour de départ, le grand tremplin, le mur en quart de lune), plusieurs figures d'affilée en l'air, les pattes qui font tourner la planche (le flick de la patte avant pour le kickflip, la patte arrière pour le shove-it), plus de vitesse sans limite dans les pentes et la terre ne freine plus, un skatepark encore agrandi et plus aéré, le jeu du pompon entièrement scénarisé (la trajectoire de la balle est calculée à l'avance : elle ne traverse plus ni l'arbre à chat ni le chat), la musique moins forte et le son réglable, tout rangé dans un seul menu à catégories ; 16 h : le skate partout (touche K ou Aide › Faire du skate ici : jardin, chemin, salon ; l'herbe freine, le parquet glisse ; un ollie monte sur le coussin de sol, les poufs, le canapé), un skatepark six fois plus grand (funbox, pyramide, escalier de quatre marches et sa rampe en pente, gap entre deux tremplins, long muret, longue barre) ; 8 h : un skatepark street dans le jardin (le chat fait ollie, kickflip, pop shove-it, treflip et 50-50 sur la barre ou le muret, score, combos et chutes), le boss final du concours de boxe (au round 3, une souris géante qui riposte avec un « pouic »), les zoomies (trois tours du salon à fond, sur le canapé et les fauteuils), le chat qui fait tomber les bibelots de la cheminée ; 3 h : concours de boxe en musique (3 rounds en rythme, coups demandés aux flèches ou aux gros boutons, jauges de force et de rythme, bulles « Parfait ! », « Trop tôt », « Trop tard », gros impacts, médailles et record), musique « Bliss », barre de traction et barres parallèles (tractions et dips du chat et du berger), mode photo (figer, angle, lumière, cadre, enregistrer), la corneille pique quand on avance, deux nouveaux tableaux, le milieu du salon meublé (tapis rond, table basse ronde et service à thé, poufs, coussin de sol, panier à jouets), quitter une scène à tout moment en bougeant, plus rien à travers les murs, l'humain plus vivant au fauteuil, le chat touche vraiment le pompon ; 3 décembre, 23 h 30 : la corneille se dirige (marcher, grands bonds, s'envoler, planer, virer, piquer, se percher, croasser), plumes sur tout le corps, tête plus fine, pelage merle du berger plus vrai (poils noirs et argentés mêlés), mise à jour automatique (la page charge toute seule la dernière version envoyée sur GitHub, numéro écrit sous le titre) ; 23 h : le chat et le berger jouent ensemble (révérence, bond, course en rond, demi-tour, tapes sur le nez), une corneille dans le jardin (elle picore, marche, croasse, se perche sur la potence, s'envole quand on approche), vrais squelettes du chat et du berger (touche B), boxe plus puissante sans tremblement, plus rien ne se traverse (sac, câlins, laisse, murs, jouets), croix sur la bulle des nouveautés ; avant : griffoir palmier, panier douillet du berger, petites habitudes, oreilles souples, chargement plus rapide, plus fluide sur téléphone</p>
+      </div>
+    </details>
+  </div>
+</details>
+<p class="hint desk-only" id="hint"><span class="k">F</span> agir <span class="dot">·</span> <span class="k">Espace</span> sauter <span class="dot">·</span> <span class="k">C</span> personnage <span class="dot">·</span> <button type="button" class="hint-more" id="hint-more">Toutes les commandes</button></p>
+<div class="news" id="news" hidden role="status"><button type="button" class="news-x" id="news-x" aria-label="Fermer">×</button><b>Nouveau</b> la rampe en U (Menu › Aller directement à › Skate) : plus d'une seconde en l'air, enchaîne deux ou trois figures par envol. Dans la rampe, l'ollie saute haut, plus haut si tu vas vite. Le skate démarre plus vite et va plus vite. Le chat joue au pompon comme un vrai chat : affût, frétillement, bond, il le mordille, puis rafales de coups de patte.<small>Version du 4 décembre, 21 h 12</small></div>
+<div class="news maj" id="maj" hidden role="status"><button type="button" class="news-x" id="maj-x" aria-label="Fermer">×</button><b>Nouvelle version</b> en ligne : touche ici pour l'avoir</div>
+<p class="freehint"><span class="desk-only">Caméra libre : avance, recule et tourne comme le personnage, Espace pour monter, X pour descendre. V (ou Menu › Affichage et caméra) pour revenir.</span><span class="touch-only">Caméra libre : le rond la promène, Saut la fait monter. Menu › Affichage et caméra pour revenir.</span></p>
+<div class="pad" aria-label="Commandes tactiles">
+  <div class="stick" id="stick" aria-label="Marcher (pousse jusqu'au bord pour courir)"><i></i></div>
+  <button type="button" data-key="jump" class="jump">Saut</button>
+  <button type="button" data-key="act" class="act" aria-label="Agir">Agir</button>
+</div>
+<button type="button" class="photo-btn" id="photo-btn" aria-label="Mode photo" title="Mode photo (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<div class="boxe" id="boxe" hidden></div>
+<div class="skate" id="skate" hidden></div>
+<div class="bx-menu" id="bx-menu" hidden role="dialog" aria-label="Le punching-ball">
+  <p>Le punching-ball</p>
+  <button type="button" data-m="concours"><b>Concours en musique</b><small>3 rounds en rythme : frappe le bon coup au bon moment</small><kbd class="desk-only">1</kbd></button>
+  <button type="button" data-m="libre"><b>Entraînement libre</b><small>il enchaîne ses séries tout seul</small><kbd class="desk-only">2</kbd></button>
+</div>
+<div class="photo" id="photo" hidden></div>
+<div class="prompt" id="prompt" hidden aria-live="polite"><kbd>F</kbd><span>Monter sur le fauteuil</span></div>
+<div class="loader" id="loader" role="status"><span id="loader-txt">Modelage du chaton</span><div class="bar"><i id="loader-bar"></i></div></div>
+
+<script type="module" src="src/main.js?v=bcd1dee125"></script>
+</body>
+</html>

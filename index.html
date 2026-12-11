@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatMalo 3D</title>
+<meta name="description" content="ChatMalo : un chaton, un berger australien, un humain et une corneille en 3D, sculptés et peints uniquement par le code en WebGL 2. Les animaux, et le jeu (skate, boxe, traction, dips).">
+<meta name="author" content="Alexandre Moriquand">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--font-display:'Bricolage Grotesque',system-ui,sans-serif;--font:'Figtree',system-ui,sans-serif;--accent:#e0457b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#16131d;color:#f4f0f7;font:16px/1.5 var(--font)}
+body{display:grid;place-items:center;min-height:100vh;padding:clamp(20px,5vw,56px)}
+main{width:min(880px,100%)}
+h1{font:800 clamp(40px,8vw,68px)/1 var(--font-display);margin:0 0 6px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.vtag{font-size:13px;opacity:.6;margin:0 0 18px}
+.intro{max-width:56ch;opacity:.85;margin:0 0 32px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+a.card{display:grid;gap:8px;padding:24px 24px 22px;border-radius:20px;background:#211c2b;border:1px solid rgba(255,255,255,.08);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--accent);background:#271f33;outline:none}
+.card .ico{font-size:34px;line-height:1}
+.card h2{font:700 24px/1.2 var(--font-display);margin:4px 0 0}
+.card p{margin:0;opacity:.8;font-size:15px}
+.card .go{margin-top:8px;font-weight:600;color:var(--accent)}
+footer{margin-top:34px;font-size:13px;opacity:.55}
+footer code{font-size:12px}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+<script>window.CHATMALO_VERSION = { v: '3a843b11ee', t: 1796933328188 };</script>
+<script src="moteur/version.js?v=3a843b11ee"></script>
+</head>
+<body>
+<main>
+  <h1>Chat<span>Malo</span></h1>
+  <p class="vtag" id="vtag">Version du 5 décembre, 2 h 15</p>
+  <p class="intro">Un chaton, un berger australien bleu merle, un humain et une corneille, sculptés et peints uniquement par le code en WebGL 2. Aucun fichier 3D, aucune image, aucune bibliothèque.</p>
+  <div class="cards">
+    <a class="card" href="animaux/?v=3a843b11ee"><span class="ico" aria-hidden="true">🐱</span><h2>Les animaux</h2><p>Le salon au coucher du soleil et le jardin : le chat, le berger et l'humain vivent leur vie. Câlins, pompon, souris, repas, litière, zoomies, bêtises, promenade, la corneille.</p><span class="go">Entrer →</span></a>
+    <a class="card" href="jeu/?v=3a843b11ee"><span class="ico" aria-hidden="true">🛹</span><h2>Le jeu</h2><p>Le même monde, avec le skate (skatepark, rampe en U, megaramp, figures), la boxe en musique contre le boss souris, la barre de traction et les dips.</p><span class="go">Jouer →</span></a>
+  </div>
+  <footer>Trois parties dans un seul dépôt : <code>moteur/</code> (le moteur 3D), <code>animaux/</code> (les animations), <code>jeu/</code> (le jeu).</footer>
+</main>
+</body>
+</html>
